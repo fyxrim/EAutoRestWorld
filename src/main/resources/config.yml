@@ -1,0 +1,38 @@
+# 要重置的目标世界
+target-world:
+  name: "ziyuan"
+  environment: "NORMAL"
+  # 留空则每次生成新的随机原版世界
+  seed: ""
+
+# 开始重置时，把玩家传送到这个世界的出生点
+lobby-world: "world"
+
+schedule:
+  hour: 12
+  minute: 0
+
+world-border:
+  # 世界边界总直径，不是半径
+  size: 10000.0
+
+gamerules:
+  keep-inventory: true
+
+datapack-check:
+  warn-non-vanilla: true
+
+messages:
+  resetting-entry: "&c世界正在重置中，请稍候。"
+  teleported-to-lobby: "&e世界正在重置，已将你传送回主城。"
+  reset-started: "&6目标世界开始重置，暂时无法进入。"
+  reset-finished: "&a目标世界已重置完成。"
+  reset-already-running: "&c世界正在重置中，请稍后。"
+  reset-failed: "&c世界重置失败，请查看控制台。"
+  reset-command-ok: "&a已开始执行世界重置。"
+  reload-ok: "&a配置已重载。"
+  datapack-warning: "&e检测到已启用的非原版数据包，目标世界可能不会生成纯原版地形。"
+
+placeholder:
+  status-open: "开放中"
+  status-resetting: "重置中"

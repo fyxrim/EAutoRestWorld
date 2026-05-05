@@ -1,0 +1,16 @@
+name: EAutoRestWorld
+version: 1.0.0
+main: cn.eautorestworld.EAutoRestWorldPlugin
+api-version: "1.21"
+softdepend:
+  - PlaceholderAPI
+commands:
+  eautorestworld:
+    description: 自动重置世界命令
+    usage: /eautorestworld <reset|reload|status>
+    aliases:
+      - erw
+permissions:
+  eautorestworld.admin:
+    description: 管理自动重置世界
+    default: op
