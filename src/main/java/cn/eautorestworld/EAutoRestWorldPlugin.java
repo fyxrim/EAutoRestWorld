@@ -3,6 +3,7 @@ package cn.eautorestworld;
 import cn.eautorestworld.command.WorldResetCommand;
 import cn.eautorestworld.hook.EAutoRestWorldExpansion;
 import cn.eautorestworld.listener.WorldAccessListener;
+import cn.eautorestworld.world.WorldConfigRepository;
 import cn.eautorestworld.world.WorldResetManager;
 import org.bukkit.command.PluginCommand;
 import org.bukkit.plugin.java.JavaPlugin;
@@ -12,6 +13,7 @@ public final class EAutoRestWorldPlugin extends JavaPlugin {
     public static final String AUTO_RESET_PROPERTY = "eautorestworld.autoReset";
     public static final String AUTO_SHUTDOWN_PROPERTY = "eautorestworld.autoShutdown";
 
+    private WorldConfigRepository worldConfigRepository;
     private WorldResetManager worldResetManager;
     private EAutoRestWorldExpansion placeholderExpansion;
 
@@ -19,7 +21,9 @@ public final class EAutoRestWorldPlugin extends JavaPlugin {
     public void onEnable() {
         saveDefaultConfig();
 
-        this.worldResetManager = new WorldResetManager(this);
+        this.worldConfigRepository = new WorldConfigRepository(this);
+        this.worldConfigRepository.reload();
+        this.worldResetManager = new WorldResetManager(this, this.worldConfigRepository);
         this.worldResetManager.reload();
 
         PluginCommand command = getCommand("eautorestworld");
@@ -65,5 +69,9 @@ public final class EAutoRestWorldPlugin extends JavaPlugin {
 
     public boolean shouldShutdownAfterAutoReset() {
         return Boolean.getBoolean(AUTO_SHUTDOWN_PROPERTY);
+    }
+
+    public WorldConfigRepository getWorldConfigRepository() {
+        return this.worldConfigRepository;
     }
 }

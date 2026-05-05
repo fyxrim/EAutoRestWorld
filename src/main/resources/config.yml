@@ -1,3 +1,5 @@
+active-world: "default"
+
 # 要重置的目标世界
 target-world:
   name: "ziyuan"
@@ -21,6 +23,18 @@ gamerules:
 
 datapack-check:
   warn-non-vanilla: true
+
+worlds:
+  default:
+    name: "ziyuan"
+    lobby-world: "world"
+    environment: "NORMAL"
+    seed: ""
+    schedule:
+      hour: 12
+      minute: 0
+    world-border:
+      size: 10000.0
 
 messages:
   resetting-entry: "&c世界正在重置中，请稍候。"

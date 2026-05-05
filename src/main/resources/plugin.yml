@@ -7,7 +7,7 @@ softdepend:
 commands:
   eautorestworld:
     description: 自动重置世界命令
-    usage: /eautorestworld <reset|reload|status>
+    usage: /eautorestworld <reset|reload|status|list|add|set|remove|use>
     aliases:
       - erw
 permissions:

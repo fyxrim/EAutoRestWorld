@@ -39,14 +39,16 @@ public final class WorldResetManager {
     private static final DateTimeFormatter NEXT_RESET_FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
 
     private final EAutoRestWorldPlugin plugin;
+    private final WorldConfigRepository worldConfigRepository;
 
     private volatile boolean resetting;
     private volatile String lastStartFailureMessage = ChatColor.RED + "World reset is already running.";
     private BukkitTask scheduledResetTask;
     private ZonedDateTime nextResetTime;
 
-    public WorldResetManager(EAutoRestWorldPlugin plugin) {
+    public WorldResetManager(EAutoRestWorldPlugin plugin, WorldConfigRepository worldConfigRepository) {
         this.plugin = plugin;
+        this.worldConfigRepository = worldConfigRepository;
     }
 
     public EAutoRestWorldPlugin getPlugin() {
@@ -54,6 +56,7 @@ public final class WorldResetManager {
     }
 
     public synchronized void reload() {
+        this.worldConfigRepository.reload();
         cancelScheduledReset();
         if (this.resetting) {
             this.plugin.getLogger().warning("Reload requested while a reset task is still running.");
@@ -152,7 +155,8 @@ public final class WorldResetManager {
     }
 
     public String getTargetWorldName() {
-        return this.plugin.getConfig().getString("target-world.name", "ziyuan");
+        ManagedWorldConfig activeWorld = this.worldConfigRepository.getActiveWorld();
+        return activeWorld == null ? "ziyuan" : activeWorld.worldName();
     }
 
     public String getStatusText() {
@@ -180,8 +184,8 @@ public final class WorldResetManager {
     }
 
     public Location getLobbySpawnLocation() {
-        FileConfiguration config = this.plugin.getConfig();
-        String lobbyWorldName = config.getString("lobby-world", "world");
+        ManagedWorldConfig activeWorld = this.worldConfigRepository.getActiveWorld();
+        String lobbyWorldName = activeWorld == null ? "world" : activeWorld.lobbyWorld();
 
         World lobbyWorld = Bukkit.getWorld(lobbyWorldName);
         if (lobbyWorld == null) {
@@ -279,9 +283,9 @@ public final class WorldResetManager {
     }
 
     private ZonedDateTime calculateNextResetTime() {
-        FileConfiguration config = this.plugin.getConfig();
-        int hour = Math.max(0, Math.min(23, config.getInt("schedule.hour", 12)));
-        int minute = Math.max(0, Math.min(59, config.getInt("schedule.minute", 0)));
+        ManagedWorldConfig activeWorld = this.worldConfigRepository.getActiveWorld();
+        int hour = activeWorld == null ? 12 : activeWorld.hour();
+        int minute = activeWorld == null ? 0 : activeWorld.minute();
 
         ZonedDateTime now = ZonedDateTime.now(ZoneId.systemDefault());
         ZonedDateTime next = now.withHour(hour).withMinute(minute).withSecond(0).withNano(0);
@@ -293,14 +297,15 @@ public final class WorldResetManager {
 
     private void recreateWorld(CommandSender initiator) {
         try {
+            ManagedWorldConfig activeWorld = this.worldConfigRepository.getActiveWorld();
             WorldCreator creator = new WorldCreator(getTargetWorldName());
-            creator.environment(parseEnvironment(this.plugin.getConfig().getString("target-world.environment", "NORMAL")));
+            creator.environment(activeWorld == null ? World.Environment.NORMAL : activeWorld.environment());
             creator.type(WorldType.NORMAL);
             creator.generateStructures(true);
             creator.generator((ChunkGenerator) null);
             creator.biomeProvider((BiomeProvider) null);
 
-            String seedText = this.plugin.getConfig().getString("target-world.seed", "");
+            String seedText = activeWorld == null ? "" : activeWorld.seed();
             if (seedText != null && !seedText.isBlank()) {
                 creator.seed(Long.parseLong(seedText.trim()));
             }
@@ -312,7 +317,7 @@ public final class WorldResetManager {
 
             WorldBorder border = world.getWorldBorder();
             border.setCenter(0.0, 0.0);
-            border.setSize(this.plugin.getConfig().getDouble("world-border.size", 10000.0D));
+            border.setSize(activeWorld == null ? 10000.0D : activeWorld.borderSize());
             applyGameRules(world);
 
             this.resetting = false;
@@ -332,7 +337,9 @@ public final class WorldResetManager {
     }
 
     private void validateConfiguration() {
-        if (getTargetWorldName().equalsIgnoreCase(this.plugin.getConfig().getString("lobby-world", "world"))) {
+        ManagedWorldConfig activeWorld = this.worldConfigRepository.getActiveWorld();
+        String lobbyWorld = activeWorld == null ? "world" : activeWorld.lobbyWorld();
+        if (getTargetWorldName().equalsIgnoreCase(lobbyWorld)) {
             throw new IllegalStateException("target-world.name cannot be the same as lobby-world.");
         }
     }
